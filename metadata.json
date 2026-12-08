@@ -1,0 +1,6 @@
+{
+  "name": "مساحة تركيز",
+  "description": "مساحة تركيز — تطبيق هادئ مصمم من عقل ADHD لتفتيت المهام، تنظيم الوقت، التفريغ السريع، والمساعدة الذكية بالكتابة والتركيز.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
