@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Brain, CheckCircle2, ClipboardList, Hourglass, PenLine, Search, Star, Trash2 } from "lucide-react";
+import { Brain, Calendar, CheckCircle2, ClipboardList, Hourglass, PenLine, Search, Star, Trash2 } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { BrainDumpItem, HistoryEntry } from "../types";
 
@@ -64,6 +64,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         return { label: strings.historyTypeDump, icon: Brain };
       case "writing_output":
         return { label: strings.historyTypeWriting, icon: PenLine };
+      case "calendar_event":
+        return { label: strings.historyTypeCalendar, icon: Calendar };
     }
   };
 

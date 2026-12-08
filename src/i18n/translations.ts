@@ -114,6 +114,34 @@ export type UIStrings = {
   historyTypeFocus: string;
   historyTypeDump: string;
   historyTypeWriting: string;
+  historyTypeCalendar: string;
+
+  calendarTitle: string;
+  calendarSubtitle: string;
+  calendarConnectPrompt: string;
+  calendarSignInGoogle: string;
+  calendarConnectedLabel: string;
+  calendarSignOut: string;
+  calendarRefresh: string;
+  calendarSmartPlaceholder: string;
+  calendarSmartFillBtn: string;
+  calendarFieldTitle: string;
+  calendarFieldDate: string;
+  calendarFieldTime: string;
+  calendarFieldDuration: string;
+  calendarFieldLocation: string;
+  calendarAddBtn: string;
+  calendarUpcomingTitle: string;
+  calendarEmptyUpcoming: string;
+  calendarConfirmAddTitle: string;
+  calendarConfirmAddDesc: string;
+  calendarConfirmDeleteTitle: string;
+  calendarConfirmDeleteDesc: string;
+  calendarConfirmProceed: string;
+  calendarCancel: string;
+  calendarAddedSuccess: string;
+  calendarDeletedSuccess: string;
+  brainDumpSendToCalendar: string;
 
   accountTitle: string;
   accountSubtitle: string;
@@ -258,6 +286,34 @@ export const AR_STRINGS: UIStrings = {
   historyTypeFocus: "جلسة تركيز",
   historyTypeDump: "تفريغ ذهني",
   historyTypeWriting: "مساعدة كتابة",
+  historyTypeCalendar: "مناسبة في التقويم",
+
+  calendarTitle: "تقويم المناسبات والمواعيد",
+  calendarSubtitle: "اربطي تقويم Google لإضافة مناسباتك",
+  calendarConnectPrompt: "اربطي حسابكِ في Google Calendar لعرض مواعيدكِ القادمة وإضافة أي مناسبة بضغطة زر.",
+  calendarSignInGoogle: "ربط حساب Google Calendar",
+  calendarConnectedLabel: "متصل بتقويم Google",
+  calendarSignOut: "فصل الحساب",
+  calendarRefresh: "تحديث",
+  calendarSmartPlaceholder: "اكتبي المناسبة بطبيعتك (مثلاً: حفل تخرج سارة الجمعة 7 مساءً)...",
+  calendarSmartFillBtn: "تعبئة ذكية ✨",
+  calendarFieldTitle: "عنوان المناسبة أو الموعد",
+  calendarFieldDate: "التاريخ",
+  calendarFieldTime: "الوقت",
+  calendarFieldDuration: "المدة",
+  calendarFieldLocation: "المكان (اختياري)",
+  calendarAddBtn: "إضافة إلى تقويم Google",
+  calendarUpcomingTitle: "المناسبات والمواعيد القادمة",
+  calendarEmptyUpcoming: "لا توجد مناسبات قادمة قريباً في تقويمك.",
+  calendarConfirmAddTitle: "تأكيد إضافة مناسبة إلى تقويم Google",
+  calendarConfirmAddDesc: "هل تريدين إضافة هذه المناسبة إلى تقويمك الشخصي في Google Calendar؟",
+  calendarConfirmDeleteTitle: "تأكيد حذف المناسبة من تقويم Google",
+  calendarConfirmDeleteDesc: "سيتم حذف هذه المناسبة نهائياً من تقويمك الشخصي في Google Calendar:",
+  calendarConfirmProceed: "نعم، تأكيد",
+  calendarCancel: "إلغاء",
+  calendarAddedSuccess: "تمت إضافة المناسبة إلى تقويمكِ بنجاح ✓",
+  calendarDeletedSuccess: "تم حذف المناسبة من التقويم.",
+  brainDumpSendToCalendar: "للتقويم",
 
   accountTitle: "حسابي وتفضيلات المساحة",
   accountSubtitle: "خصّصي لغتكِ، هدفكِ اليومي، وإعدادات الراحة. كل البيانات تُحفظ محلياً.",
@@ -402,6 +458,34 @@ export const EN_STRINGS: UIStrings = {
   historyTypeFocus: "Focus session",
   historyTypeDump: "Brain dump",
   historyTypeWriting: "Writing draft",
+  historyTypeCalendar: "Calendar event",
+
+  calendarTitle: "Personal Calendar & Events",
+  calendarSubtitle: "Sync occasions with Google Calendar",
+  calendarConnectPrompt: "Connect your Google Calendar to view upcoming events and add occasions directly from Focus Space.",
+  calendarSignInGoogle: "Sign in with Google",
+  calendarConnectedLabel: "Connected to Google Calendar",
+  calendarSignOut: "Disconnect",
+  calendarRefresh: "Refresh",
+  calendarSmartPlaceholder: "Describe an occasion naturally (e.g., Sarah's graduation Friday 7pm)...",
+  calendarSmartFillBtn: "Smart fill ✨",
+  calendarFieldTitle: "Event or occasion title",
+  calendarFieldDate: "Date",
+  calendarFieldTime: "Time",
+  calendarFieldDuration: "Duration",
+  calendarFieldLocation: "Location (optional)",
+  calendarAddBtn: "Add to Google Calendar",
+  calendarUpcomingTitle: "Upcoming Calendar Events",
+  calendarEmptyUpcoming: "No upcoming events found on your calendar.",
+  calendarConfirmAddTitle: "Confirm adding event to Google Calendar",
+  calendarConfirmAddDesc: "Do you want to add this event to your personal Google Calendar?",
+  calendarConfirmDeleteTitle: "Confirm deleting event from Google Calendar",
+  calendarConfirmDeleteDesc: "This will permanently remove the following event from your Google Calendar:",
+  calendarConfirmProceed: "Confirm",
+  calendarCancel: "Cancel",
+  calendarAddedSuccess: "Event added to your Google Calendar ✓",
+  calendarDeletedSuccess: "Event removed from calendar.",
+  brainDumpSendToCalendar: "Calendar",
 
   accountTitle: "My Account & Space Preferences",
   accountSubtitle: "Customize your language, gentle daily goal, and comfort settings. Everything is stored locally.",

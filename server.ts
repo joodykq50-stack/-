@@ -270,6 +270,67 @@ ${JSON.stringify(Object.fromEntries(entries))}`,
   }
 });
 
+app.post("/api/extract-event", async (req: Request, res: Response) => {
+  try {
+    const {
+      text,
+      referenceDate,
+      timeZone = "UTC",
+      languageName = "Arabic",
+      languageCode = "ar",
+    } = req.body ?? {};
+
+    if (!text || typeof text !== "string" || !text.trim()) {
+      res.status(400).json({ error: "Event text is required." });
+      return;
+    }
+
+    const ai = getGeminiClient();
+
+    const response = await ai.models.generateContent({
+      model: "gemini-4-hydrogen",
+      contents: `Extract calendar event details from the user's note:
+"${text.trim()}"
+
+Current local date/time context: ${referenceDate || new Date().toISOString()} (TimeZone: ${timeZone}).
+Return the event summary and description in ${languageName} (${languageCode}).
+If no date is mentioned, default to today's date in YYYY-MM-DD format.
+If no time is mentioned, default to "09:00" in 24-hour HH:mm format.
+Default durationMinutes to 60 if unspecified.`,
+      config: {
+        systemInstruction:
+          "You are a helpful scheduling assistant. Extract clean event details accurately without inventing unrelated info.",
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            summary: { type: Type.STRING, description: "Short clear title of the occasion or appointment." },
+            date: { type: Type.STRING, description: "Date in YYYY-MM-DD format." },
+            startTime: { type: Type.STRING, description: "Start time in 24-hour HH:mm format." },
+            durationMinutes: { type: Type.INTEGER, description: "Duration in minutes (e.g. 30, 60, 90)." },
+            location: { type: Type.STRING, description: "Location if mentioned, otherwise empty string." },
+            description: { type: Type.STRING, description: "Short helpful note or context if any." },
+          },
+          required: ["summary", "date", "startTime", "durationMinutes"],
+        },
+      },
+    });
+
+    const parsed = JSON.parse((response.text ?? "{}").trim());
+    res.json({
+      summary: String(parsed.summary || text.trim()),
+      date: String(parsed.date || new Date().toISOString().slice(0, 10)),
+      startTime: String(parsed.startTime || "09:00"),
+      durationMinutes: Number(parsed.durationMinutes) || 60,
+      location: String(parsed.location || ""),
+      description: String(parsed.description || ""),
+    });
+  } catch (err) {
+    handleGeminiError(res, err);
+  }
+});
+
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Brain, Check, Trash2 } from "lucide-react";
+import { ArrowUpRight, Brain, CalendarPlus, Check, Trash2 } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { BrainDumpItem } from "../types";
 
@@ -9,6 +9,7 @@ interface BrainDumpCardProps {
   onToggleResolve: (id: string) => void;
   onDelete: (id: string) => void;
   onMoveToTask: (text: string) => void;
+  onSendToCalendar?: (text: string) => void;
 }
 
 export const BrainDumpCard: React.FC<BrainDumpCardProps> = ({
@@ -17,6 +18,7 @@ export const BrainDumpCard: React.FC<BrainDumpCardProps> = ({
   onToggleResolve,
   onDelete,
   onMoveToTask,
+  onSendToCalendar,
 }) => {
   const { strings } = useLanguage();
   const [input, setInput] = useState("");
@@ -77,6 +79,16 @@ export const BrainDumpCard: React.FC<BrainDumpCardProps> = ({
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   <span>{strings.brainDumpMoveToTask}</span>
                 </button>
+                {onSendToCalendar && (
+                  <button
+                    type="button"
+                    onClick={() => onSendToCalendar(item.text)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#DCE2D9] hover:bg-[#EAF1EC] text-[#2E5440] text-xs font-medium px-2.5 py-1.5 transition-colors min-h-[32px]"
+                  >
+                    <CalendarPlus className="w-3.5 h-3.5" />
+                    <span>{strings.brainDumpSendToCalendar}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onToggleResolve(item.id)}

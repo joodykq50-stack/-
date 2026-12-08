@@ -32,7 +32,13 @@ export interface CompanionMessage {
 
 export interface HistoryEntry {
   id: string;
-  type: "task_completed" | "step_completed" | "focus_session" | "brain_dump" | "writing_output";
+  type:
+    | "task_completed"
+    | "step_completed"
+    | "focus_session"
+    | "brain_dump"
+    | "writing_output"
+    | "calendar_event";
   title: string;
   detail?: string;
   starsEarned: number;
@@ -47,4 +53,31 @@ export interface UserPreferences {
   voiceReadEnabled: boolean;
   clock24Hour: boolean;
   showSeconds: boolean;
+}
+
+export interface CalendarEventItem {
+  id: string;
+  summary?: string;
+  description?: string;
+  location?: string;
+  htmlLink?: string;
+  start?: {
+    dateTime?: string;
+    date?: string;
+    timeZone?: string;
+  };
+  end?: {
+    dateTime?: string;
+    date?: string;
+    timeZone?: string;
+  };
+}
+
+export interface CalendarEventDraft {
+  summary: string;
+  date: string;
+  startTime: string;
+  durationMinutes: number;
+  location?: string;
+  description?: string;
 }

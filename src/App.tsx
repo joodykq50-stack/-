@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ClipboardList, Home, Sprout, User } from "lucide-react";
 import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
 import { useLocalStorage } from "./hooks/useLocalStorage";
@@ -18,6 +18,7 @@ import { FocusTimerCard } from "./components/FocusTimerCard";
 import { BrainDumpCard } from "./components/BrainDumpCard";
 import { CompanionCard } from "./components/CompanionCard";
 import { WritingCompanionCard } from "./components/WritingCompanionCard";
+import { CalendarCard } from "./components/CalendarCard";
 import { HistoryView } from "./components/HistoryView";
 import { AccountView } from "./components/AccountView";
 
@@ -31,8 +32,22 @@ const DEFAULT_PREFS: UserPreferences = {
   showSeconds: false,
 };
 
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : true
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return isDesktop;
+}
+
 const FocusSpaceApp: React.FC = () => {
   const { strings } = useLanguage();
+  const isDesktop = useIsDesktop();
 
   const [hasSeenWelcome, setHasSeenWelcome] = useLocalStorage<boolean>(
     "focus_space_welcome_seen_v1",
@@ -65,6 +80,7 @@ const FocusSpaceApp: React.FC = () => {
     []
   );
   const [externalTaskDraft, setExternalTaskDraft] = useState("");
+  const [externalEventText, setExternalEventText] = useState("");
 
   const addHistoryEntry = (entry: Omit<HistoryEntry, "id" | "createdAt">) => {
     const newEntry: HistoryEntry = {
@@ -97,6 +113,17 @@ const FocusSpaceApp: React.FC = () => {
     setExternalTaskDraft(text);
     setActiveTab("home");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSendDumpToCalendar = (text: string) => {
+    setExternalEventText(text);
+    setActiveTab("home");
+    window.setTimeout(() => {
+      const target =
+        document.getElementById("calendar-card-desktop") ||
+        document.getElementById("calendar-card-mobile");
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
   };
 
   const handleResetAllData = () => {
@@ -210,8 +237,103 @@ const FocusSpaceApp: React.FC = () => {
                 }}
               />
 
-              {/* Mobile-ordered Timer & Brain Dump & Clock before Companion on small screens */}
-              <div className="lg:hidden space-y-5">
+              {!isDesktop && (
+                <div className="space-y-5">
+                  <FocusTimerCard
+                    calmChimeEnabled={prefs.calmChimeEnabled}
+                    setCalmChimeEnabled={(val) =>
+                      setPrefs((p) => ({ ...p, calmChimeEnabled: val }))
+                    }
+                    onSessionComplete={(minutes) => {
+                      addHistoryEntry({
+                        type: "focus_session",
+                        title: `${minutes}m`,
+                        starsEarned: 1,
+                      });
+                    }}
+                  />
+
+                  <BrainDumpCard
+                    items={brainDumps}
+                    onAdd={(text) => {
+                      const item: BrainDumpItem = {
+                        id: `dump_${Date.now()}`,
+                        text,
+                        createdAt: Date.now(),
+                        resolved: false,
+                      };
+                      setBrainDumps((prev) => [item, ...prev]);
+                      addHistoryEntry({
+                        type: "brain_dump",
+                        title: text,
+                        starsEarned: 0,
+                      });
+                    }}
+                    onToggleResolve={(id) =>
+                      setBrainDumps((prev) =>
+                        prev.map((d) => (d.id === id ? { ...d, resolved: !d.resolved } : d))
+                      )
+                    }
+                    onDelete={(id) =>
+                      setBrainDumps((prev) => prev.filter((d) => d.id !== id))
+                    }
+                    onMoveToTask={handleMoveDumpToTask}
+                    onSendToCalendar={handleSendDumpToCalendar}
+                  />
+
+                  <NowTimeCard
+                    clock24Hour={prefs.clock24Hour}
+                    showSeconds={prefs.showSeconds}
+                  />
+
+                  <div id="calendar-card-mobile">
+                    <CalendarCard
+                      externalEventText={externalEventText}
+                      clearExternalEventText={() => setExternalEventText("")}
+                      onEventAddedToHistory={(summary, dateStr) => {
+                        addHistoryEntry({
+                          type: "calendar_event",
+                          title: summary,
+                          detail: dateStr,
+                          starsEarned: 1,
+                        });
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <CompanionCard
+                messages={companionMessages}
+                setMessages={setCompanionMessages}
+                voiceReadEnabled={prefs.voiceReadEnabled}
+                setVoiceReadEnabled={(val) =>
+                  setPrefs((p) => ({ ...p, voiceReadEnabled: val }))
+                }
+                pronounTone={prefs.pronounTone}
+              />
+
+              <WritingCompanionCard
+                pronounTone={prefs.pronounTone}
+                onWritingGenerated={(modeLabel, preview) => {
+                  addHistoryEntry({
+                    type: "writing_output",
+                    title: modeLabel,
+                    detail: preview.slice(0, 120),
+                    starsEarned: 0,
+                  });
+                }}
+              />
+            </div>
+
+            {/* Desktop Right/Secondary Column (Live Time, Timer, Brain Dump, Calendar) */}
+            {isDesktop && (
+              <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+                <NowTimeCard
+                  clock24Hour={prefs.clock24Hour}
+                  showSeconds={prefs.showSeconds}
+                />
+
                 <FocusTimerCard
                   calmChimeEnabled={prefs.calmChimeEnabled}
                   setCalmChimeEnabled={(val) =>
@@ -251,85 +373,25 @@ const FocusSpaceApp: React.FC = () => {
                     setBrainDumps((prev) => prev.filter((d) => d.id !== id))
                   }
                   onMoveToTask={handleMoveDumpToTask}
+                  onSendToCalendar={handleSendDumpToCalendar}
                 />
 
-                <NowTimeCard
-                  clock24Hour={prefs.clock24Hour}
-                  showSeconds={prefs.showSeconds}
-                />
+                <div id="calendar-card-desktop">
+                  <CalendarCard
+                    externalEventText={externalEventText}
+                    clearExternalEventText={() => setExternalEventText("")}
+                    onEventAddedToHistory={(summary, dateStr) => {
+                      addHistoryEntry({
+                        type: "calendar_event",
+                        title: summary,
+                        detail: dateStr,
+                        starsEarned: 1,
+                      });
+                    }}
+                  />
+                </div>
               </div>
-
-              <CompanionCard
-                messages={companionMessages}
-                setMessages={setCompanionMessages}
-                voiceReadEnabled={prefs.voiceReadEnabled}
-                setVoiceReadEnabled={(val) =>
-                  setPrefs((p) => ({ ...p, voiceReadEnabled: val }))
-                }
-                pronounTone={prefs.pronounTone}
-              />
-
-              <WritingCompanionCard
-                pronounTone={prefs.pronounTone}
-                onWritingGenerated={(modeLabel, preview) => {
-                  addHistoryEntry({
-                    type: "writing_output",
-                    title: modeLabel,
-                    detail: preview.slice(0, 120),
-                    starsEarned: 0,
-                  });
-                }}
-              />
-            </div>
-
-            {/* Desktop Right/Secondary Column (Live Time, Timer, Brain Dump) */}
-            <div className="hidden lg:block lg:col-span-5 space-y-5 lg:sticky lg:top-20">
-              <NowTimeCard
-                clock24Hour={prefs.clock24Hour}
-                showSeconds={prefs.showSeconds}
-              />
-
-              <FocusTimerCard
-                calmChimeEnabled={prefs.calmChimeEnabled}
-                setCalmChimeEnabled={(val) =>
-                  setPrefs((p) => ({ ...p, calmChimeEnabled: val }))
-                }
-                onSessionComplete={(minutes) => {
-                  addHistoryEntry({
-                    type: "focus_session",
-                    title: `${minutes}m`,
-                    starsEarned: 1,
-                  });
-                }}
-              />
-
-              <BrainDumpCard
-                items={brainDumps}
-                onAdd={(text) => {
-                  const item: BrainDumpItem = {
-                    id: `dump_${Date.now()}`,
-                    text,
-                    createdAt: Date.now(),
-                    resolved: false,
-                  };
-                  setBrainDumps((prev) => [item, ...prev]);
-                  addHistoryEntry({
-                    type: "brain_dump",
-                    title: text,
-                    starsEarned: 0,
-                  });
-                }}
-                onToggleResolve={(id) =>
-                  setBrainDumps((prev) =>
-                    prev.map((d) => (d.id === id ? { ...d, resolved: !d.resolved } : d))
-                  )
-                }
-                onDelete={(id) =>
-                  setBrainDumps((prev) => prev.filter((d) => d.id !== id))
-                }
-                onMoveToTask={handleMoveDumpToTask}
-              />
-            </div>
+            )}
           </div>
         )}
 
